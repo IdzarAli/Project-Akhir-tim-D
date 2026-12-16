@@ -1,0 +1,256 @@
+<p align="center">
+  <img src="assets/logo.png" alt="Logo Analytic ways" width="150">
+</p>
+
+<h1 align="center">Analytic ways</h1>
+
+<p align="center">
+  <b>Dashboard analitik Machine Learning berbasis Streamlit</b><br>
+  Eksplorasi data · Latih model di luar dashboard · Unggah model · Baca insight
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Streamlit-1.x-FF4B4B?style=flat-square&logo=streamlit&logoColor=white" alt="Streamlit">
+  <img src="https://img.shields.io/badge/Status-Aktif-794D8F?style=flat-square" alt="Status">
+</p>
+
+---
+
+## Pratinjau
+
+<p align="center">
+  <img src="assets/preview-home.png" alt="Pratinjau halaman Home Analytic ways" width="900">
+</p>
+
+<p align="center">
+  <sub>Tampilan halaman Home — tema lavender, kartu alur kerja, fitur model, dan tabel tim pengembang.</sub>
+</p>
+
+---
+
+## Daftar Isi
+
+1. [Tentang](#tentang)
+2. [Pratinjau](#pratinjau)
+3. [Halaman](#halaman)
+4. [Instalasi](#instalasi)
+5. [Menjalankan Aplikasi](#menjalankan-aplikasi)
+6. [Struktur Proyek](#struktur-proyek)
+7. [Cara Menambah Model dengan Python (Manual)](#cara-menambah-model-dengan-python-manual)
+8. [Catatan Penting](#catatan-penting)
+9. [Palet Warna](#palet-warna)
+
+---
+
+## Tentang
+
+**Analytic ways** adalah dashboard analitik machine learning tanpa kode (*no-code*).
+Dashboard ini **tidak melatih model** — model dilatih secara **manual di luar dashboard**
+(misalnya lewat skrip Python), disimpan sebagai file `.pkl` / `.joblib`, lalu
+**diunggah** ke dashboard untuk dianalisis.
+
+Alur singkat:
+
+```text
+Dataset CSV  +  Model .pkl (dilatih manual)  ->  Dashboard  ->  Insight & hasil prediksi
+```
+
+Fitur utama:
+
+- Unggah dataset CSV dengan validasi otomatis (**maks 5 MB, 5.000 baris, 30 kolom**).
+- Statistik ringkas dataset: jumlah baris/kolom, tipe data, nilai kosong, dan pratinjau.
+- Mendukung tiga tipe tugas: **Klasifikasi**, **Regresi**, dan **Klastering**.
+- Evaluasi model: Akurasi/Presisi/Recall/F1, R²/MAE/RMSE, Silhouette Score, Davies-Bouldin.
+- Visualisasi: PCA 2D, distribusi klaster, confusion matrix, kepentingan fitur.
+- Unduh hasil analisis sebagai CSV.
+
+---
+
+## Halaman
+
+| Halaman | Fungsi |
+| --- | --- |
+| **Home** | Sambutan, panduan 3 langkah, alur kerja model, fitur model, tabel tim pengembang |
+| **Input Data dan Model** | Unggah dataset CSV, kartu statistik, unggah file model eksternal |
+| **Result Analytic** | Kartu metrik, visualisasi (PCA / confusion matrix / kepentingan fitur), tabel hasil, unduh CSV |
+
+---
+
+## Instalasi
+
+Prasyarat: **Python 3.10+** dan `pip`.
+
+```bash
+# 1. Masuk ke folder proyek
+cd ml-studio-streamlit
+
+# 2. (Disarankan) buat virtual environment
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
+
+# 3. Pasang dependensi
+pip install -r requirements.txt
+```
+
+---
+
+## Menjalankan Aplikasi
+
+```bash
+streamlit run app.py
+```
+
+Aplikasi terbuka otomatis di browser pada **http://localhost:8501**.
+
+---
+
+## Struktur Proyek
+
+```text
+ml-studio-streamlit/
+├── app.py                  # Aplikasi utama (semua halaman + analisis model eksternal)
+├── assets/
+│   ├── logo.png            # Logo Analytic ways (brand, hero, favicon)
+│   └── preview-home.png    # Pratinjau halaman Home untuk README
+├── requirements.txt        # Dependensi Python
+├── README.md               # Dokumentasi
+└── .streamlit/
+    └── config.toml         # Tema lavender (warna UI Streamlit)
+```
+
+---
+
+## Cara Menambah Model dengan Python (Manual)
+
+Dashboard hanya menerima model yang **sudah dilatih**. Ikuti langkah berikut untuk
+membuat file model dengan Python, lalu mengunggahnya ke dashboard.
+
+### 1. Siapkan dataset
+
+Siapkan file CSV dengan **kolom numerik** untuk fitur. Contoh `dataset.csv`:
+
+| sepal_length | sepal_width | petal_length | petal_width | species |
+| --- | --- | --- | --- | --- |
+| 5.1 | 3.5 | 1.4 | 0.2 | setosa |
+| 6.2 | 2.9 | 4.3 | 1.3 | versicolor |
+
+> Batas unggah: **5 MB**, **5.000 baris**, **30 kolom**.
+
+### 2. Latih dan simpan model
+
+Simpan model (lebih disarankan **Pipeline**, agar praproses seperti `StandardScaler`
+ikut tersimpan).
+
+**a. Klasifikasi**
+
+```python
+import joblib
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestClassifier
+
+df = pd.read_csv("dataset.csv")
+FEATURES = ["sepal_length", "sepal_width", "petal_length", "petal_width"]
+
+X = df[FEATURES]
+y = df["species"]
+
+model = make_pipeline(
+    StandardScaler(),
+    RandomForestClassifier(n_estimators=100, max_depth=10, random_state=42),
+)
+model.fit(X, y)
+
+joblib.dump(model, "model_klasifikasi.pkl")
+print("Akurasi latih:", round(model.score(X, y), 3))
+```
+
+**b. Regresi**
+
+```python
+import joblib
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.ensemble import RandomForestRegressor
+
+df = pd.read_csv("dataset.csv")
+FEATURES = ["luas_tanah", "jumlah_kamar", "jarak_pusat_kota"]
+
+X = df[FEATURES]
+y = df["harga"]
+
+model = make_pipeline(StandardScaler(), RandomForestRegressor(n_estimators=200, random_state=42))
+model.fit(X, y)
+
+joblib.dump(model, "model_regresi.pkl")
+```
+
+**c. Klastering**
+
+```python
+import joblib
+import pandas as pd
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+
+df = pd.read_csv("dataset.csv")
+FEATURES = ["sepal_length", "sepal_width", "petal_length", "petal_width"]
+
+model = make_pipeline(StandardScaler(), KMeans(n_clusters=3, n_init=10, random_state=42))
+model.fit(df[FEATURES])
+
+joblib.dump(model, "model_klaster.pkl")
+```
+
+> Model apa pun boleh dipakai (scikit-learn, XGBoost, LightGBM, dll.) selama objeknya
+> memiliki metode `predict()`.
+
+### 3. Unggah ke dashboard
+
+1. Buka halaman **Input Data dan Model**.
+2. Unggah file **dataset CSV**.
+3. Unggah file model (`.pkl` / `.joblib` / `.pickle`).
+4. Pilih **Tipe Tugas Model** (Klasifikasi / Regresi / Klastering).
+5. Pilih **Variabel Target** (opsional — hanya untuk evaluasi) dan **Variabel Fitur**
+   dengan urutan yang **sama seperti saat model dilatih**.
+6. Klik **Muat & Validasi Model**.
+
+### 4. Lihat hasil
+
+Halaman **Result Analytic** akan menampilkan metrik, visualisasi, tabel hasil, dan
+tombol **Unduh CSV Hasil**.
+
+---
+
+## Catatan Penting
+
+- **Urutan & jumlah fitur harus sama** dengan saat model dilatih, karena dashboard
+  mengirim kolom sesuai urutan yang dipilih.
+- Fitur yang dipilih harus **numerik**; dashboard mengonversinya ke `float` sebelum
+  memanggil `predict()`.
+- Simpan **objek estimator/pipeline**, bukan `dict` atau metadata lain.
+- Gunakan versi library yang sama (scikit-learn, dll.) saat menyimpan dan memuat model
+  agar file `.pkl` tetap kompatibel.
+- Jika memakai `StandardScaler`/`MinMaxScaler`, bungkus dalam **Pipeline** supaya
+  penskalaan otomatis diterapkan saat prediksi.
+
+---
+
+## Palet Warna
+
+Diambil dari palet lavender "Сирень" (7 warna):
+
+`#794D8F` · `#9B6DB0` · `#BA8FCC` · `#D8B3E6` · `#E9CEF2` · `#F5E3FA` · `#FDF5FF`
+
+---
+
+<p align="center">
+  <sub>Dibuat untuk pembelajaran Machine Learning · Analytic ways</sub>
+</p>

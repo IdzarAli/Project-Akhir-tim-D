@@ -265,8 +265,8 @@ def skater_map_figure(res, style_name="OpenStreetMap", point_size=9, show_mst=Fa
     can_map = (res["geographic"] and out[lat].between(-90, 90).all()
                and out[lon].between(-180, 180).all())
     if can_map:
-        base_style = {"OpenStreetMap": "open-street-map", "Terang (Carto)": "carto-positron",
-                      "Gelap (Carto)": "carto-darkmatter"}.get(style_name, "open-street-map")
+        base_style = {"OpenStreetMap": "open-street-map", "Terang Carto": "carto-positron",
+                      "Gelap Carto": "carto-darkmatter"}.get(style_name, "open-street-map")
         return _basemap_figure(res, out, base_style, point_size, show_mst)
     fig = px.scatter(out, x=lon, y=lat, color=out["Cluster"].astype(str),
                      labels={"color": "Cluster"}, title="Sebaran Klaster Spasial")

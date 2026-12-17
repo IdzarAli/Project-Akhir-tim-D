@@ -91,11 +91,11 @@ Fitur utama:
 
 | Nama | NIM | Peran | Deskripsi |
 | --- | --- | --- | --- |
-| Farrel Pandyatama Ismail | 24031030037 | The Leader | Mengawal arah proyek, menyelaraskan ekspektasi pemangku kepentingan (stakeholder), dan memastikan dashboard selaras dengan visi bisnis. |
-| Amalia Tetra Sahara | 24031030034 | The Strategist | Menerjemahkan masalah bisnis menjadi metrik utama (KPI) dan memastikan setiap visualisasi mendorong keputusan yang berdampak. |
-| Ridho Adhirangga Satryatama | 24031030011 | The Designer | Merancang antarmuka (UI/UX), hierarki visual, dan alur interaksi agar dashboard intuitif, estetis, dan mudah dipahami. |
+| Farrel Pandyatama Ismail | 24031030037 | The Leader | Mengawal arah proyek, menyelaraskan ekspektasi pemangku kepentingan, dan memastikan dashboard selaras dengan visi bisnis. |
+| Amalia Tetra Sahara | 24031030034 | The Strategist | Menerjemahkan masalah bisnis menjadi metrik utama dan memastikan setiap visualisasi mendorong keputusan yang berdampak. |
+| Ridho Adhirangga Satryatama | 24031030011 | The Designer | Merancang antarmuka, hierarki visual, dan alur interaksi agar dashboard intuitif, estetis, dan mudah dipahami. |
 | Alfina Rahmayanti | 24031030017 | The Architect | Membangun fondasi teknis, data modeling, dan optimasi query agar pemrosesan data cepat, akurat, dan stabil. |
-| Syamaidzar Alisandaru Ar Rozin | 24031030051 | The Survivor | Menangani masalah mendesak, data kotor, perubahan kebutuhan mendadak (ad-hoc), dan keterbatasan sumber daya agar dashboard tetap rilis tepat waktu. |
+| Syamaidzar Alisandaru Ar Rozin | 24031030051 | The Survivor | Menangani masalah mendesak, data kotor, perubahan kebutuhan mendadak, dan keterbatasan sumber daya agar dashboard tetap rilis tepat waktu. |
 
 ---
 

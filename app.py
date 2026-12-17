@@ -55,19 +55,19 @@ TEAM_MEMBERS = [
     {
         "name": "Farrel Pandyatama Ismail", "nim": "24031030037", "initials": "FP",
         "role": "The Leader",
-        "desc": "Mengawal arah proyek, menyelaraskan ekspektasi pemangku kepentingan "
-                "(stakeholder), dan memastikan dashboard selaras dengan visi bisnis.",
+        "desc": "Mengawal arah proyek, menyelaraskan ekspektasi pemangku kepentingan, "
+                "dan memastikan dashboard selaras dengan visi bisnis.",
     },
     {
         "name": "Amalia Tetra Sahara", "nim": "24031030034", "initials": "AT",
         "role": "The Strategist",
-        "desc": "Menerjemahkan masalah bisnis menjadi metrik utama (KPI) dan memastikan "
+        "desc": "Menerjemahkan masalah bisnis menjadi metrik utama dan memastikan "
                 "setiap visualisasi mendorong keputusan yang berdampak.",
     },
     {
         "name": "Ridho Adhirangga Satryatama", "nim": "24031030011", "initials": "RS",
         "role": "The Designer",
-        "desc": "Merancang antarmuka (UI/UX), hierarki visual, dan alur interaksi agar "
+        "desc": "Merancang antarmuka, hierarki visual, dan alur interaksi agar "
                 "dashboard intuitif, estetis, dan mudah dipahami.",
     },
     {
@@ -79,8 +79,8 @@ TEAM_MEMBERS = [
     {
         "name": "Syamaidzar Alisandaru Ar Rozin", "nim": "24031030051", "initials": "SA",
         "role": "The Survivor",
-        "desc": "Menangani masalah mendesak, data kotor, perubahan kebutuhan mendadak "
-                "(ad-hoc), dan keterbatasan sumber daya agar dashboard tetap rilis "
+        "desc": "Menangani masalah mendesak, data kotor, perubahan kebutuhan mendadak, "
+                "dan keterbatasan sumber daya agar dashboard tetap rilis "
                 "tepat waktu.",
     },
 ]
@@ -1391,8 +1391,8 @@ def page_home():
         '<div class="flow-card">'
         '<div class="flow-title">Lima halaman, dari CSV hingga hasil analisis</div>'
         '<div class="flow-desc">Unggah dataset CSV di <b>Upload Data</b>, lalu latih model di '
-        '<b>Supervised Learning</b> (klasifikasi/regresi) atau <b>Unsupervised Learning</b> '
-        '(klastering). Atur fitur, target, dan parameter, jalankan model, lalu buka '
+        '<b>Supervised Learning</b> atau <b>Unsupervised Learning</b>. Atur fitur, '
+        'target, dan parameter, jalankan model, lalu buka '
         '<b>Results</b> untuk melihat metrik evaluasi, visualisasi, dan mengunduh hasil '
         'dalam format CSV.</div>'
         '</div>',
@@ -1613,10 +1613,10 @@ def train_and_analyze(df, task, feats, target, algo, params, test_size=0.2):
             "features": [r["lat_col"], r["lon_col"], r["time_col"]],
             "lat_col": r["lat_col"], "lon_col": r["lon_col"],
             "time_col": r["time_col"], "parsed_time": r["parsed_time"],
-            "model_class": "ST-DBSCAN (DBSCAN spatio-temporal)",
+            "model_class": "ST-DBSCAN",
             "model_name": "ST-DBSCAN",
             "eval_desc": (f"Model dilatih pada {r['n_obs']:,} baris valid "
-                          f"(koordinat + waktu)"),
+                          f"dengan koordinat dan waktu"),
         })
         return res
 
@@ -1632,7 +1632,7 @@ def train_and_analyze(df, task, feats, target, algo, params, test_size=0.2):
             "n_clusters": int(r["out"]["Cluster"].nunique()),
             "features": [r["lat"], r["lon"]] + list(r["feats"]),
             "skater": r,
-            "model_class": "SKATER (Spatial Clustering)",
+            "model_class": "SKATER",
             "model_name": "SKATER",
             "eval_desc": (f"Model dilatih pada {len(r['out']):,} baris valid · "
                           f"k={r['k_req']} · KNN={params['knn']}"),
@@ -1643,7 +1643,7 @@ def train_and_analyze(df, task, feats, target, algo, params, test_size=0.2):
     y_all = df[target]
     mask = y_all.notna()
     if int(mask.sum()) < 10:
-        raise ValueError("Data dengan target valid terlalu sedikit (minimal 10 baris).")
+        raise ValueError("Data dengan target valid terlalu sedikit, minimal 10 baris.")
 
     imp_labels = list(feats)
     if algo == "XGBoost":
@@ -1729,8 +1729,8 @@ def train_and_analyze(df, task, feats, target, algo, params, test_size=0.2):
         "kind": "supervised", "out_df": out,
         "model_class": model_class,
         "model_name": algo,
-        "eval_desc": (f"Evaluasi pada {n_test:,} baris data uji "
-                      f"({int(round(test_size * 100))}%) · "
+        "eval_desc": (f"Evaluasi pada {n_test:,} baris data uji · "
+                      f"porsi {int(round(test_size * 100))}% · "
                       f"latih {n_train:,} baris"),
         "importances": imp, "coefs": coef,
         "importance_labels": imp_labels,
@@ -1739,12 +1739,12 @@ def train_and_analyze(df, task, feats, target, algo, params, test_size=0.2):
     if task == "Klasifikasi":
         res["metrics"] = {
             "Akurasi": accuracy_score(y_true_te, y_pred_te),
-            "Presisi (Macro)": precision_score(y_true_te, y_pred_te, average="macro",
-                                               zero_division=0),
-            "Recall (Macro)": recall_score(y_true_te, y_pred_te, average="macro",
-                                           zero_division=0),
-            "F1-Score (Macro)": f1_score(y_true_te, y_pred_te, average="macro",
+            "Presisi Macro": precision_score(y_true_te, y_pred_te, average="macro",
+                                             zero_division=0),
+            "Recall Macro": recall_score(y_true_te, y_pred_te, average="macro",
                                          zero_division=0),
+            "F1-Score Macro": f1_score(y_true_te, y_pred_te, average="macro",
+                                       zero_division=0),
         }
         labels = sorted(set(np.unique(y_true_te)) | set(np.unique(y_pred_te)))
         res["cm"] = confusion_matrix(y_true_te, y_pred_te, labels=labels)
@@ -1828,13 +1828,13 @@ def page_upload():
         ("Nilai Hilang", str(n_missing), "Sel kosong / NaN"),
         ("Variabel Numerik", str(n_num), "Siap dimodelkan"),
     ])
-    with st.expander("Pratinjau data (10 baris pertama)", expanded=True):
+    with st.expander("Pratinjau 10 Baris Pertama", expanded=True):
         st.dataframe(df.head(10), use_container_width=True)
 
     # --- penjelajah kolom interaktif
     num_preview = list(df.select_dtypes("number").columns)
     if num_preview:
-        with st.expander("Jelajahi Kolom (interaktif)"):
+        with st.expander("Jelajahi Kolom"):
             col_sel = st.selectbox("Pilih variabel numerik untuk dilihat distribusinya",
                                    num_preview, key="explore_col")
             hcol, scol = st.columns([3, 2])
@@ -1915,10 +1915,10 @@ def page_supervised():
                             else target_options[0])
     target = st.selectbox(
         "Variabel Target", target_options, key="cfg_target",
-        help="Kolom yang ingin diprediksi (kategori untuk klasifikasi, angka untuk regresi).")
+        help="Kolom yang ingin diprediksi: kategori untuk klasifikasi, angka untuk regresi.")
 
     feat_pool = [c for c in num_cols if c != target] or num_cols
-    feats = st.multiselect("Variabel Fitur (kolom numerik dataset)", feat_pool,
+    feats = st.multiselect("Variabel Fitur", feat_pool,
                            default=feat_pool,
                            help="Pilih kolom numerik sebagai input model.")
 
@@ -1928,7 +1928,7 @@ def page_supervised():
         if task == "Klasifikasi":
             if algo == "XGBoost":
                 params["n_estimators"] = p1.slider(
-                    "Jumlah pohon (n_estimators)", 50, 500, 200, 50)
+                    "Jumlah pohon", 50, 500, 200, 50)
                 params["max_depth"] = p2.slider("Kedalaman maksimum", 2, 12, 6)
                 params["learning_rate"] = p1.slider(
                     "Learning rate", 0.01, 0.5, 0.1, 0.01)
@@ -1945,7 +1945,7 @@ def page_supervised():
         else:
             if algo == "XGBoost":
                 params["n_estimators"] = p1.slider(
-                    "Jumlah pohon (n_estimators)", 50, 500, 200, 50)
+                    "Jumlah pohon", 50, 500, 200, 50)
                 params["max_depth"] = p2.slider("Kedalaman maksimum", 2, 12, 6)
                 params["learning_rate"] = p1.slider(
                     "Learning rate", 0.01, 0.5, 0.1, 0.01)
@@ -1958,7 +1958,7 @@ def page_supervised():
                                        else int(depth))
             else:  # SVM
                 params["C"] = p1.slider("Nilai C", 0.01, 10.0, 1.0, 0.01)
-                params["epsilon"] = p2.slider("Epsilon (toleransi galat)",
+                params["epsilon"] = p2.slider("Epsilon",
                                               0.01, 1.0, 0.1, 0.01)
 
     test_size = st.slider("Proporsi data uji", 0.1, 0.4, 0.2, 0.05,
@@ -2032,7 +2032,7 @@ def page_unsupervised():
              "berbasis graf ketetanggaan.")
     if algo == "ST-DBSCAN":
         st.caption("ST-DBSCAN mengelompokkan titik berdasarkan kedekatan spasial "
-                   "(koordinat) sekaligus kedekatan waktu (temporal), dengan deteksi noise.")
+                   "sekaligus kedekatan waktu, dengan deteksi noise.")
     else:
         st.caption("SKATER mengelompokkan wilayah berdasarkan atribut dan graf "
                    "ketetanggaan antartitik melalui pemotongan minimum spanning tree.")
@@ -2046,10 +2046,10 @@ def page_unsupervised():
         time_cols = detect_time_columns(df)
         if len(num_cols) < 2:
             setup_error = ("ST-DBSCAN membutuhkan minimal 2 kolom numerik "
-                           "(koordinat) dan 1 kolom waktu.")
+                           "untuk koordinat dan 1 kolom waktu.")
             st.warning(setup_error)
         elif not time_cols:
-            setup_error = ("Tidak ditemukan kolom tanggal/waktu (temporal) yang valid "
+            setup_error = ("Tidak ditemukan kolom tanggal/waktu yang valid "
                            "pada dataset ini.")
             st.warning(setup_error)
         else:
@@ -2060,15 +2060,15 @@ def page_unsupervised():
             lon_default = next((c for c in lon_candidates if any(
                 k in c.lower() for k in ["lon", "lng", "bujur"])), lon_candidates[0])
             c1, c2, c3 = st.columns(3)
-            lat_col = c1.selectbox("Koordinat Y (Latitude)", num_cols,
+            lat_col = c1.selectbox("Koordinat Y", num_cols,
                                    index=num_cols.index(lat_default),
                                    key="cfg_stdb_lat")
             lon_candidates = [c for c in num_cols if c != lat_col] or num_cols
             lon_idx = (lon_candidates.index(lon_default)
                        if lon_default in lon_candidates else 0)
-            lon_col = c2.selectbox("Koordinat X (Longitude)", lon_candidates,
+            lon_col = c2.selectbox("Koordinat X", lon_candidates,
                                    index=lon_idx, key="cfg_stdb_lon")
-            time_col = c3.selectbox("Variabel Waktu (Temporal)", time_cols,
+            time_col = c3.selectbox("Variabel Waktu", time_cols,
                                     key="cfg_stdb_time")
             if lat_col == lon_col:
                 setup_error = "Kolom Latitude dan Longitude tidak boleh sama."
@@ -2078,13 +2078,13 @@ def page_unsupervised():
                 with st.expander("Parameter model", expanded=True):
                     p1, p2, p3 = st.columns(3)
                     params["eps1"] = p1.number_input(
-                        "Spatial Epsilon (ε1 - Radius Jarak)", min_value=0.0001,
+                        "Spatial Epsilon ε1", min_value=0.0001,
                         value=float(s_eps1), format="%.4f", key="cfg_stdb_eps1")
                     params["eps2_hours"] = p2.number_input(
-                        "Temporal Epsilon (ε2 - Dalam Jam)", min_value=0.01,
+                        "Temporal Epsilon ε2", min_value=0.01,
                         value=float(s_eps2), format="%.2f", key="cfg_stdb_eps2")
                     params["min_pts"] = p3.slider(
-                        "MinPts (Minimum Titik Inti)", 2, 50, 5,
+                        "MinPts", 2, 50, 5,
                         key="cfg_stdb_minpts")
                 params.update(lat_col=lat_col, lon_col=lon_col, time_col=time_col)
                 feats = [lat_col, lon_col, time_col]
@@ -2092,8 +2092,8 @@ def page_unsupervised():
     elif algo == "SKATER":
         # --- Pemilihan koordinat & atribut spasial ---
         if len(num_cols) < 3:
-            setup_error = ("SKATER butuh minimal 3 kolom numerik (latitude, longitude, "
-                           "dan minimal 1 atribut).")
+            setup_error = ("SKATER butuh minimal 3 kolom numerik: latitude, longitude, "
+                           "dan minimal 1 atribut.")
             st.warning(setup_error)
         else:
             st.markdown("**Pemilihan Koordinat & Atribut Spasial**")
@@ -2103,13 +2103,13 @@ def page_unsupervised():
             lon_default = next((c for c in lon_candidates if any(
                 k in c.lower() for k in ["lon", "lng", "bujur"])), lon_candidates[0])
             c1, c2 = st.columns(2)
-            lat_col = c1.selectbox("Koordinat Y (Latitude)", num_cols,
+            lat_col = c1.selectbox("Koordinat Y", num_cols,
                                    index=num_cols.index(lat_default),
                                    key="cfg_sk_lat")
             lon_candidates = [c for c in num_cols if c != lat_col] or num_cols
             lon_idx = (lon_candidates.index(lon_default)
                        if lon_default in lon_candidates else 0)
-            lon_col = c2.selectbox("Koordinat X (Longitude)", lon_candidates,
+            lon_col = c2.selectbox("Koordinat X", lon_candidates,
                                    index=lon_idx, key="cfg_sk_lon")
             attr_opts = [c for c in num_cols if c not in (lat_col, lon_col)]
             if not attr_opts:
@@ -2122,14 +2122,14 @@ def page_unsupervised():
                 if not default_attrs:
                     default_attrs = attr_opts[:min(3, len(attr_opts))]
                 feats = st.multiselect(
-                    "Atribut yang dikelompokkan (jangan pilih kolom ID)", attr_opts,
+                    "Atribut yang dikelompokkan", attr_opts,
                     default=default_attrs, key="cfg_sk_feats")
                 with st.expander("Parameter model", expanded=True):
                     p1, p2, p3 = st.columns(3)
-                    params["k"] = p1.number_input("Jumlah klaster (k)", 2, 20, 4,
+                    params["k"] = p1.number_input("Jumlah klaster", 2, 20, 4,
                                                   key="cfg_sk_k")
                     params["knn"] = p2.number_input(
-                        "Jumlah tetangga graf (KNN)", 2, 20, 5, key="cfg_sk_knn",
+                        "Jumlah tetangga graf", 2, 20, 5, key="cfg_sk_knn",
                         help="Makin besar, graf makin rapat dan jarang terpecah.")
                     params["min_size"] = p3.number_input(
                         "Ukuran minimum klaster", 1, 100, 1, key="cfg_sk_minsize",
@@ -2137,19 +2137,19 @@ def page_unsupervised():
                              "berisi 1-2 titik.")
                     p4, p5 = st.columns(2)
                     params["geographic"] = p4.checkbox(
-                        "Koordinat dalam derajat (pakai jarak haversine)", value=True,
+                        "Koordinat dalam derajat dengan jarak haversine", value=True,
                         key="cfg_sk_geo",
                         help="Matikan jika koordinat berupa meter / UTM / x-y biasa.")
                     crit_label = p5.selectbox(
                         "Kriteria pemotongan edge",
                         ["SSD: jumlah kuadrat simpangan",
-                         "Jarak ke centroid, tanpa kuadrat (setara skater() di R)"],
+                         "Jarak ke centroid, tanpa kuadrat"],
                         key="cfg_sk_crit")
                     params["criterion"] = ("ssd" if crit_label.startswith("SSD")
                                            else "dist")
                     src = st.radio(
                         "Sumber hubungan ketetanggaan",
-                        ["Dibentuk otomatis dari koordinat (KNN)",
+                        ["Dibentuk otomatis dari koordinat",
                          "Dari kolom daftar tetangga di CSV"],
                         horizontal=True, key="cfg_sk_src")
                     if src.startswith("Dari kolom"):
@@ -2158,7 +2158,7 @@ def page_unsupervised():
                             "Kolom ID wilayah", list(df.columns), key="cfg_sk_id")
                         nb_opts = [c for c in df.columns if c != params["id_col"]]
                         params["nb_col"] = n2.selectbox(
-                            "Kolom daftar tetangga (ID dipisah ;)", nb_opts,
+                            "Kolom daftar tetangga", nb_opts,
                             key="cfg_sk_nb")
                 params.update(lat_col=lat_col, lon_col=lon_col)
 
@@ -2264,7 +2264,7 @@ def _render_stdbscan(res):
     db = f"{m['Davies-Bouldin']:.3f}" if "Davies-Bouldin" in m else "N/A"
     metric_row([
         ("Jumlah Klaster", str(res["n_clusters"]), "Klaster non-noise"),
-        ("Titik Noise", f"{res['n_noise']} ({res['noise_pct']:.1f}%)",
+        ("Titik Noise", f"{res['n_noise']} · {res['noise_pct']:.1f}%",
          "Titik di luar area padat"),
         ("Silhouette Score", sil, "Dihitung tanpa noise; makin dekat 1 makin baik"),
         ("Davies-Bouldin", db, "Dihitung tanpa noise; makin kecil makin baik"),
@@ -2274,7 +2274,7 @@ def _render_stdbscan(res):
 
     out = res["out_df"]
     tab_map, tab_time = st.tabs(
-        ["Sebaran Spasial (Koordinat)", "Distribusi Temporal (Waktu)"])
+        ["Sebaran Spasial", "Distribusi Temporal"])
     with tab_map:
         fig = px.scatter(
             out, x=res["lon_col"], y=res["lat_col"], color="Cluster_Label",
@@ -2343,26 +2343,26 @@ def _render_skater(res):
                    "punya noise; semua titik masuk klaster.")
 
     tab_map, tab_k, tab_prof = st.tabs(
-        ["Peta Sebaran Klaster", "Memilih Jumlah Klaster (k)", "Profil Klaster"])
+        ["Peta Sebaran Klaster", "Memilih Jumlah Klaster", "Profil Klaster"])
     with tab_map:
-        show_mst = st.checkbox("Tampilkan graf MST (garis penghubung)", value=False,
+        show_mst = st.checkbox("Tampilkan graf MST", value=False,
                                key="skater_res_show_mst")
         c1, c2 = st.columns(2)
         style_name = c1.selectbox(
-            "Gaya peta dasar", ["OpenStreetMap", "Terang (Carto)", "Gelap (Carto)"],
+            "Gaya peta dasar", ["OpenStreetMap", "Terang Carto", "Gelap Carto"],
             key="skater_res_style")
         point_size = c2.slider("Ukuran titik", 4, 20, 9, key="skater_res_size")
         fig = skater_map_figure(sk, style_name, point_size, show_mst)
         st.plotly_chart(fig, use_container_width=True)
     with tab_k:
         if sk.get("sil_k") is not None:
-            st.write("Silhouette tiap jumlah klaster hasil pemotongan bertahap "
-                     "(k terbaik = puncak tertinggi):")
+            st.write("Silhouette tiap jumlah klaster hasil pemotongan bertahap, "
+                     "k terbaik adalah puncak tertinggi:")
             st.line_chart(sk["sil_k"])
         else:
             st.info("Belum cukup klaster untuk dihitung.")
     with tab_prof:
-        st.markdown("**Rata-rata atribut tiap klaster (nilai asli)**")
+        st.markdown("**Rata-rata Atribut Tiap Klaster**")
         st.dataframe(sk["profile"], use_container_width=True)
         long = (sk["profile"].drop(columns="Jumlah").reset_index()
                 .melt("Cluster", var_name="Atribut", value_name="Rata-rata"))
@@ -2389,7 +2389,7 @@ def _render_skater(res):
 
 def _render_supervised(res):
     task = res["task"]
-    st.subheader(f"Evaluasi Model — {res['model_name']} ({task})")
+    st.subheader(f"Evaluasi Model — {res['model_name']} · {task}")
     st.caption(f"Model: {res['model_class']} · Target: {res['target']} · "
                f"Fitur: {', '.join(res['features'])} · {res['eval_desc']}")
 
@@ -2397,9 +2397,9 @@ def _render_supervised(res):
     if task == "Klasifikasi":
         metric_row([
             ("Akurasi", f"{m['Akurasi']*100:.1f}%", "Data uji"),
-            ("Presisi (Macro)", f"{m['Presisi (Macro)']:.3f}", "Rata-rata semua kelas"),
-            ("Recall (Macro)", f"{m['Recall (Macro)']:.3f}", "Rata-rata semua kelas"),
-            ("F1-Score (Macro)", f"{m['F1-Score (Macro)']:.3f}", "Harmonik presisi-recall"),
+            ("Presisi Macro", f"{m['Presisi Macro']:.3f}", "Rata-rata semua kelas"),
+            ("Recall Macro", f"{m['Recall Macro']:.3f}", "Rata-rata semua kelas"),
+            ("F1-Score Macro", f"{m['F1-Score Macro']:.3f}", "Harmonik presisi-recall"),
         ])
         left, right = st.columns([2, 2])
         with left:
@@ -2443,7 +2443,7 @@ def _render_importance(res):
     st.markdown("**Kepentingan Fitur**" if imp is not None
                 else "**Besaran Koefisien Fitur**")
     vals = imp if imp is not None else coef
-    title = "Kepentingan" if imp is not None else "Koefisien (abs)"
+    title = "Kepentingan" if imp is not None else "Koefisien"
     labels = res.get("importance_labels") or res["features"]
     if len(labels) != len(vals):
         labels = (res["features"] if len(res["features"]) == len(vals)

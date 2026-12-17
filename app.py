@@ -727,25 +727,14 @@ def inject_css():
       .hero {
         background:#F5E3FA !important;
       }
-      .hero::before {
-        content:""; position:absolute; right:48px; top:50%;
-        width:230px; height:230px; transform:translateY(-50%);
-        border-radius:50%; z-index:0;
-        background:#BA8FCC;
-        box-shadow:inset -10px -10px 22px rgba(255,255,255,.45),
-                   inset 10px 10px 22px rgba(74,42,98,.30),
-                   0 16px 28px rgba(95,58,120,.26);
-      }
       .hero-copy { max-width:calc(100% - 300px); }
       .hero-title { color:#4A2A62; }
       .hero-note { color:#43305A; }
       @media (max-width: 1100px) {
         .hero-copy { max-width:calc(100% - 250px); }
-        .hero::before { width:180px; height:180px; right:34px; }
       }
       @media (max-width: 820px) {
         .hero-copy { max-width:100%; }
-        .hero::before { display:none; }
       }
       .hero-eyebrow { color:#5F3A78; }
 
@@ -918,12 +907,6 @@ def inject_css():
       .hero-title { color:#FFFFFF !important; }
       .hero-sub { color:#FFFFFF !important; }
       .hero-note { color:#F5E3FA !important; }
-      .hero::before {
-        background:#9B6DB0 !important;
-        box-shadow:inset -10px -10px 22px rgba(58,30,78,.35),
-                   inset 10px 10px 22px rgba(233,206,242,.30),
-                   0 14px 24px rgba(58,30,78,.30) !important;
-      }
       .hero-logo {
         background:#FFFFFF !important;
         box-shadow:0 12px 20px rgba(58,30,78,.28),

@@ -77,7 +77,7 @@ def _traverse(start, adj):
 
 def _best_split(order, parent, X, min_size, criterion="ssd"):
     """Pada satu pohon, cari tepi yang jika dipotong paling menurunkan biaya heterogenitas.
-    criterion = "ssd"  : jumlah kuadrat simpangan terhadap rata-rata (Assuncao et al., 2006)
+    criterion = "ssd"  : jumlah kuadrat simpangan terhadap rata-rata
     criterion = "dist" : jumlah jarak Euclidean ke centroid, tanpa dikuadratkan (setara skater() di R/spdep)"""
     m = len(order)
     if m < 2 * min_size or m < 2:
@@ -284,7 +284,7 @@ def _render_body():
                              help="Matikan jika koordinat berupa meter / UTM / kolom x-y biasa.")
     crit_label = st.selectbox(
         "Kriteria pemotongan edge",
-        ["SSD: jumlah kuadrat simpangan (Assuncao et al., 2006)",
+        ["SSD: jumlah kuadrat simpangan",
          "Jarak ke centroid, tanpa kuadrat (setara skater() di R / spdep)"],
         help="Pilihan kedua dipakai jika hasil ingin dibandingkan dengan fungsi skater() di R.")
     criterion = "ssd" if crit_label.startswith("SSD") else "dist"

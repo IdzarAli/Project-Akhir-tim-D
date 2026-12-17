@@ -287,7 +287,6 @@ def inject_css():
                     gap:16px; margin:12px 0 20px 0; }
       .metric-card { background:var(--neu-bg); border:none; border-radius:20px;
                      padding:18px 20px; box-shadow:var(--neu-raised-sm);
-                     transform-style:preserve-3d;
                      animation:scaleIn .5s ease both; transition:box-shadow .25s ease; }
       .metric-row .metric-card:nth-child(1) { animation-delay:.08s; }
       .metric-row .metric-card:nth-child(2) { animation-delay:.16s; }
@@ -362,7 +361,6 @@ def inject_css():
         padding:20px 20px 12px; position:relative; overflow:hidden;
         min-height:206px; display:flex; flex-direction:column;
         box-shadow:var(--neu-raised);
-        transform-style:preserve-3d;
         transition:box-shadow .25s ease;
         animation:fadeUp .55s ease both;
       }
@@ -1027,7 +1025,6 @@ def inject_css():
       /* Kartu terlihat mengambang: naik saat disentuh, bayangan melebar */
       .metric-card, .feature-card, .team-card, div[class*="st-key-step_"], .flow-card {
         transition:box-shadow .25s ease, translate .25s ease;
-        will-change:translate, transform;
       }
       .metric-card:hover, .feature-card:hover, .team-card:hover,
       div[class*="st-key-step_"]:hover, .flow-card:hover {
@@ -1074,7 +1071,8 @@ def inject_css():
       .reviews-marquee { position:relative; width:100%; overflow:hidden; padding:10px 0;
                          display:flex; flex-direction:column; gap:16px; }
       .reviews-track { display:flex; width:max-content; gap:0;
-                       animation:reviews-left 55s linear infinite; }
+                       animation:reviews-left 55s linear infinite;
+                       will-change:transform; }
       .reviews-track.reverse { animation-direction:reverse; }
       .reviews-track:hover { animation-play-state:paused; }
       .reviews-group { display:flex; gap:18px; padding-right:18px; }
@@ -1192,39 +1190,6 @@ def _gsap_js(page):
             : (el.scrollHeight - el.clientHeight);
         };
 
-        // ---------- Smooth scrolling (wheel) ----------
-        if (!reduce && !win.__awWheel) {
-          win.__awWheel = true;
-          let target = 0, tween = null;
-          win.addEventListener('wheel', function (e) {
-            if (e.ctrlKey || e.defaultPrevented) return;
-            const t = e.target;
-            if (!t || !t.closest) return;
-            if (t.closest('[data-testid="stPlotlyChart"],[data-testid="stDataFrame"],' +
-                          '[role="listbox"],[data-baseweb="popover"],[data-baseweb="select"],' +
-                          'pre,textarea,.stNumberInput')) return;
-            const el = getScroller();
-            if (!el) return;
-            // biarkan elemen dalam yang memang bisa di-scroll sendiri
-            let p = t;
-            while (p && p !== el && p.nodeType === 1) {
-              const cs = win.getComputedStyle(p);
-              if (p.scrollHeight > p.clientHeight + 4 && /(auto|scroll)/.test(cs.overflowY)) return;
-              p = p.parentElement;
-            }
-            e.preventDefault();
-            if (!tween || !tween.isActive()) target = scrollTopOf();
-            target = Math.max(0, Math.min(maxScroll(), target + e.deltaY));
-            if (isWinScroll()) {
-              tween = gsap.to(win, { scrollTo: { y: target, autoKill: false },
-                                     duration: 0.7, ease: 'power3.out', overwrite: true });
-            } else {
-              tween = gsap.to(el, { scrollTop: target, duration: 0.7,
-                                    ease: 'power3.out', overwrite: true });
-            }
-          }, { passive: false });
-        }
-
         const scrollToTop = function () {
           const el = getScroller();
           if (isWinScroll()) win.scrollTo(0, 0);
@@ -1248,10 +1213,12 @@ def _gsap_js(page):
           doc.querySelectorAll(TILT).forEach(function (el) {
             if (el.dataset.tiltBound === '1') return;
             el.dataset.tiltBound = '1';
-            gsap.set(el, { transformPerspective: 900 });
             const rx = gsap.quickTo(el, 'rotationX', { duration: 0.5, ease: 'power2.out' });
             const ry = gsap.quickTo(el, 'rotationY', { duration: 0.5, ease: 'power2.out' });
             let raf = 0, nx = 0, ny = 0;
+            el.addEventListener('pointerenter', function () {
+              gsap.set(el, { transformPerspective: 900 });
+            }, { once: true });
             el.addEventListener('pointermove', function (ev) {
               const r = el.getBoundingClientRect();
               if (!r.width || !r.height) return;
@@ -1262,18 +1229,6 @@ def _gsap_js(page):
               });
             });
             el.addEventListener('pointerleave', function () { rx(0); ry(0); });
-          });
-        }
-
-        // ---------- Parallax logo hero ----------
-        function bindParallax() {
-          const logo = doc.querySelector('.hero-logo');
-          if (!logo || logo.dataset.pxBound === '1') return;
-          logo.dataset.pxBound = '1';
-          gsap.to(logo, {
-            y: '+=42', ease: 'none',
-            scrollTrigger: { trigger: logo.closest('.hero') || logo, scroller: stCfg(),
-                             start: 'top top', end: 'bottom top', scrub: true }
           });
         }
 
@@ -1297,16 +1252,15 @@ def _gsap_js(page):
                     stagger: 0.07, clearProps: 'transform,opacity' });
               }
             });
+            ST.refresh();
           }
           bindTilt();
-          bindParallax();
-          ST.refresh();
         }
 
         let scanTimer = null;
         function scheduleScan() {
           win.clearTimeout(scanTimer);
-          scanTimer = win.setTimeout(scan, 90);
+          scanTimer = win.setTimeout(scan, 200);
         }
 
         win.__awGsap = {
@@ -1340,9 +1294,7 @@ def _gsap_js(page):
       }
       const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/';
       load(CDN + 'gsap.min.js', function () {
-        load(CDN + 'ScrollTrigger.min.js', function () {
-          load(CDN + 'ScrollToPlugin.min.js', render);
-        });
+        load(CDN + 'ScrollTrigger.min.js', render);
       });
     })();
     </script>
@@ -2190,7 +2142,7 @@ def page_unsupervised():
                         help="Matikan jika koordinat berupa meter / UTM / x-y biasa.")
                     crit_label = p5.selectbox(
                         "Kriteria pemotongan edge",
-                        ["SSD: jumlah kuadrat simpangan (Assuncao et al., 2006)",
+                        ["SSD: jumlah kuadrat simpangan",
                          "Jarak ke centroid, tanpa kuadrat (setara skater() di R)"],
                         key="cfg_sk_crit")
                     params["criterion"] = ("ssd" if crit_label.startswith("SSD")

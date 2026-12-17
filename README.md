@@ -159,16 +159,16 @@ Semua model dilatih di dalam dashboard dari dataset yang diunggah. Pengguna memb
 **Supervised Learning** untuk klasifikasi/regresi atau **Unsupervised Learning** untuk
 klastering.
 
-| Tipe Tugas | Algoritma | Dukungan Integrasi | Parameter yang bisa diatur |
-| --- | --- | --- | --- |
-| **Klasifikasi** | XGBoost (`XGBClassifier`) | Project-Akhir-tim-D | `n_estimators`, `max_depth`, `learning_rate` |
-| **Klasifikasi** | Random Forest (`RandomForestClassifier`) | Project-Akhir-tim-D | `n_estimators`, `max_depth` |
-| **Klasifikasi** | SVM (`SVC`) | Bawaan dashboard | Nilai C, kernel (`rbf` / `linear` / `poly`) |
-| **Regresi** | XGBoost (`XGBRegressor`) | Project-Akhir-tim-D | `n_estimators`, `max_depth`, `learning_rate` |
-| **Regresi** | Random Forest (`RandomForestRegressor`) | Project-Akhir-tim-D | `n_estimators`, `max_depth` |
-| **Regresi** | SVM (`SVR`) | Bawaan dashboard | Nilai C, epsilon |
-| **Klastering** | ST-DBSCAN | Project-Akhir-tim-D | Kolom koordinat & waktu, `eps1` (spasial), `eps2` (jam), `min_pts` |
-| **Klastering** | SKATER | Project-Akhir-tim-D | Kolom koordinat & atribut, jumlah klaster `k`, tetangga KNN, ukuran minimum klaster, mode geografis (haversine), kriteria pemotongan (SSD / jarak centroid), sumber graf KNN atau kolom tetangga |
+| Tipe Tugas | Algoritma | Parameter yang bisa diatur |
+| --- | --- | --- |
+| **Klasifikasi** | XGBoost (`XGBClassifier`) | `n_estimators`, `max_depth`, `learning_rate` |
+| **Klasifikasi** | Random Forest (`RandomForestClassifier`) | `n_estimators`, `max_depth` |
+| **Klasifikasi** | SVM (`SVC`) | Nilai C, kernel (`rbf` / `linear` / `poly`) |
+| **Regresi** | XGBoost (`XGBRegressor`) | `n_estimators`, `max_depth`, `learning_rate` |
+| **Regresi** | Random Forest (`RandomForestRegressor`) | `n_estimators`, `max_depth` |
+| **Regresi** | SVM (`SVR`) | Nilai C, epsilon |
+| **Klastering** | ST-DBSCAN | Kolom koordinat & waktu, `eps1` (spasial), `eps2` (jam), `min_pts` |
+| **Klastering** | SKATER | Kolom koordinat & atribut, jumlah klaster `k`, tetangga KNN, ukuran minimum klaster, mode geografis (haversine), kriteria pemotongan (SSD / jarak centroid), sumber graf KNN atau kolom tetangga |
 
 ### Cara melatih model
 
